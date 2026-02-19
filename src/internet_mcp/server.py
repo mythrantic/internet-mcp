@@ -1,6 +1,6 @@
 import json
-from urllib.parse import urlencode
 import requests
+from duckduckgo_search import DDGS
 from fastmcp import FastMCP
 
 mcp = FastMCP(name="internet-mcp")
@@ -18,21 +18,9 @@ def fetch_url(url: str, method: str = "GET", headers: dict = None, body: str = N
 @mcp.tool()
 def search_web(query: str, max_results: int = 5) -> str:
     """Search the web using DuckDuckGo and return results as JSON."""
-    params = {"q": query, "format": "json", "no_html": "1", "skip_disambig": "1"}
-    url = f"https://api.duckduckgo.com/?{urlencode(params)}"
-    data = requests.get(url, allow_redirects=True, timeout=15).json()
-
-    results = []
-    if data.get("AbstractText"):
-        results.append({"title": data.get("Heading", "Abstract"),
-                         "snippet": data["AbstractText"],
-                         "url": data.get("AbstractURL", "")})
-    for topic in data.get("RelatedTopics", [])[:max_results - len(results)]:
-        if "Text" in topic:
-            results.append({"title": topic.get("Text", "")[:80],
-                             "snippet": topic.get("Text", ""),
-                             "url": topic.get("FirstURL", "")})
-    return json.dumps(results[:max_results], indent=2)
+    with DDGS() as ddgs:
+        results = list(ddgs.text(query, max_results=max_results))
+    return json.dumps(results, indent=2)
 
 
 @mcp.tool()
