@@ -1,0 +1,9 @@
+services:
+  internet-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - 8081
+    restart: unless-stopped
+    container_name: internet-mcp
